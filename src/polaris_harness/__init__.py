@@ -11,7 +11,13 @@ Key principles:
 
 __version__ = "0.1.0"
 
-from .cli import main
+# `main` is deliberately NOT re-exported here. `.cli` imports the Astro Web UI,
+# which imports Flask, so a package-level import made every consumer of
+# `polaris_harness.arm_emulator` require Flask - including the patcher's release
+# gate (scripts/release/check-arm-emulation.py), which never starts a web server.
+# Under any interpreter without Flask that surfaced as a ModuleNotFoundError
+# traceback instead of a verdict (issue #32). The console script resolves
+# `polaris_harness.cli:main` directly, so nothing needs the package attribute.
 from .clock import (
     ClockManager,
     ClockMode,
