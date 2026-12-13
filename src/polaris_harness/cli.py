@@ -27,7 +27,9 @@ from .arm_emulator import (
     run_all_lifecycle_cases,
 )
 from .arm_emulator.contract import ArmEmulationContract
-from .astro_webui import create_app, run_server
+# NOTE: .astro_webui (Flask) is imported lazily inside astro_webui_command so
+# the core CLI (--help, replay, verify, ...) works in environments without
+# the optional web extra installed.
 from .runtime import RuntimeVerifier
 from .protocol_contract import validate_protocol_contract_file
 from .safety_policy import assess_scenario_safety
@@ -695,6 +697,15 @@ def astro_webui_command(args: argparse.Namespace) -> int:
     print(f"  Port: {args.port} (0 = ephemeral)")
     print("  Mode: dry-run only — no physical Polaris or camera contact")
 
+    try:
+        from .astro_webui import run_server
+    except ImportError as exc:
+        print(
+            "✗ Astro WebUI server unavailable: the optional 'web' extra "
+            f"(Flask) is not installed ({exc}). Install with: "
+            "pip install 'polaris-harness[web]'"
+        )
+        return 2
     return run_server(host=args.host, port=args.port, profile=args.profile)
 
 
